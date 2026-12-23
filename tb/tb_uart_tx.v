@@ -35,7 +35,7 @@ module tb_uart_tx;
 
     initial begin
 
-        $dumpfile("../results/uart_tx.vcd");
+        $dumpfile("results/uart_tx.vcd");
         $dumpvars(0, tb_uart_tx);
 
         clk = 0;

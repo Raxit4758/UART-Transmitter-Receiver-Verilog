@@ -64,7 +64,7 @@ module tb_uart_rx_error;
     endtask
 
     initial begin
-        $dumpfile("../results/uart_rx_error.vcd");
+        $dumpfile("results/uart_rx_error.vcd");
         $dumpvars(0, tb_uart_rx_error);
 
         clk = 0;

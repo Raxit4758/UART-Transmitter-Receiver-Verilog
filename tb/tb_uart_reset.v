@@ -32,7 +32,7 @@ module tb_uart_reset;
     always #10 clk = ~clk;
 
     initial begin
-        $dumpfile("../results/uart_reset.vcd");
+        $dumpfile("results/uart_reset.vcd");
         $dumpvars(0, tb_uart_reset);
 
         clk = 0;

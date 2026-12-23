@@ -21,7 +21,7 @@ module tb_baud_generator;
 
     initial begin
 
-        $dumpfile("../results/baud_generator.vcd");
+        $dumpfile("results/baud_generator.vcd");
         $dumpvars(0, tb_baud_generator);
 
         clk = 0;
