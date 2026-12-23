@@ -1,0 +1,16 @@
+# Simulation executable files
+results/tb_uart_top
+results/tb_uart_reset
+results/tb_uart_rx_error
+results/tb_uart_tx
+results/tb_uart_rx
+results/tb_baud_generator
+
+# Temporary files
+*.out
+*.log
+*.vcd.bak
+*~
+
+# Large waveform files
+results/*.vcd
