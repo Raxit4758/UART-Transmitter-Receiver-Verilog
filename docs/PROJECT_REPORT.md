@@ -4,9 +4,9 @@
 
 UART (Universal Asynchronous Receiver Transmitter) is a serial communication protocol used to exchange data between electronic devices.
 
-This project implements a UART Transmitter and Receiver using Verilog HDL. The design uses Finite State Machines (FSMs) and a baud rate generator.
+This project implements a UART Transmitter and Receiver using Verilog HDL. The design uses Finite State Machines (FSMs), a baud rate generator, and a two-stage synchronizer in the receiver.
 
-The design is verified using simulation and loopback testing.
+The design is verified using Icarus Verilog simulation, loopback testing, and waveform analysis.
 
 ## 2. Project Objectives
 
@@ -15,7 +15,9 @@ The design is verified using simulation and loopback testing.
 - Generate baud timing for serial communication.
 - Implement TX and RX using FSM architecture.
 - Verify data transmission through loopback testing.
-- Test receiver error detection and reset recovery.
+- Test invalid stop-bit detection.
+- Verify false start-bit rejection.
+- Test reset recovery.
 
 ## 3. Tools and Technologies
 
@@ -26,37 +28,44 @@ The design is verified using simulation and loopback testing.
 | GTKWave | Waveform Analysis |
 | Ubuntu / WSL | Development Environment |
 | Git | Version Control |
+| GitHub | Source Code Management |
 
 ## 4. Design Specifications
 
 | Parameter | Value |
 |---|---|
 | Clock Frequency | 50 MHz |
-| Baud Rate | 9600 |
+| Configured Baud Rate | 9600 bps |
+| Clock Cycles per Bit | 5208 |
+| Actual Baud Rate | Approximately 9600.61 bps |
 | Data Length | 8 Bits |
 | Data Format | LSB First |
 | Start Bit | 1 Bit |
 | Stop Bit | 1 Bit |
 | Parity | Not Implemented |
 
+The baud generator uses integer division to calculate the clock cycles per bit.
+
 ## 5. Project Architecture
 
-The design consists of four main modules:
+The design consists of four main modules.
 
 ### 5.1 Baud Generator
 
-Generates a periodic baud tick based on the input clock frequency and selected baud rate.
+Generates periodic baud tick pulses based on the input clock frequency and selected baud rate.
 
 ### 5.2 UART Transmitter
 
 Converts parallel input data into serial data.
 
-The transmitter uses the following FSM states:
+The transmitter uses a four-state FSM:
 
 - IDLE
 - START
 - DATA
 - STOP
+
+The transmitter sends 8-bit data in LSB-first order.
 
 ### 5.3 UART Receiver
 
@@ -64,18 +73,19 @@ Receives serial data and converts it into parallel data.
 
 The receiver uses:
 
-- Asynchronous RX input synchronization
-- Start bit detection
-- Mid-bit sampling
-- 8-bit data reception
-- Stop bit verification
-- Error indication
+- Two-stage RX input synchronization.
+- Start-bit detection.
+- Start-bit validation at its middle.
+- Mid-bit data sampling.
+- 8-bit data reception.
+- Stop-bit verification.
+- Invalid stop-bit error indication.
 
 ### 5.4 UART Top Module
 
 Connects the baud generator, transmitter, and receiver.
 
-The TX output is connected to the RX input for loopback testing.
+The TX output is connected directly to the RX input for loopback testing.
 
 ## 6. Verification and Testing
 
@@ -104,23 +114,31 @@ Total Fail: 0
 
 ### 6.2 Invalid Stop Bit Testing
 
-An invalid stop bit was applied to the receiver.
+An invalid LOW stop bit was applied to the receiver.
 
 Result: PASS
 
-The receiver successfully detected the invalid stop bit and generated an error indication.
+The receiver detected the invalid stop bit and generated an error indication.
 
-### 6.3 Reset Testing
+### 6.3 Reset Recovery Testing
 
-Reset was applied during an active transmission.
+Reset was applied during active transmission.
 
 Result: PASS
 
 The transmitter and receiver returned to their idle conditions after reset.
 
+### 6.4 False Start Bit Detection
+
+A short LOW pulse was applied to the RX input instead of a valid start bit.
+
+Result: PASS
+
+The receiver rejected the incomplete start bit without generating a valid received-data indication or stop-bit error.
+
 ## 7. Waveform Analysis
 
-GTKWave was used to analyze the simulation waveforms.
+GTKWave was used to analyze simulation waveforms.
 
 The following signals were observed:
 
@@ -142,11 +160,12 @@ Waveform screenshots are available in the screenshots directory.
 - Only 8-bit data transmission is supported.
 - Hardware implementation on an FPGA board has not been performed.
 - Verification has been performed through RTL simulation.
+- Independent transmitter and receiver clock mismatch testing has not been performed.
 
 ## 9. Future Improvements
 
-- Add parity bit support.
-- Support configurable baud rates.
+- Add parity-bit support.
+- Support configurable baud rates at the top-module level.
 - Add oversampling for improved receiver robustness.
 - Verify operation with different transmitter and receiver clock conditions.
 - Implement the design on an FPGA board.
@@ -157,9 +176,9 @@ A UART Transmitter and Receiver were designed using Verilog HDL.
 
 The design was simulated using Icarus Verilog and analyzed using GTKWave.
 
-Ten different data patterns passed loopback testing. Invalid stop bit detection and reset recovery were also successfully verified.
+Ten different data patterns passed loopback testing. Invalid stop-bit detection, false start-bit rejection, and reset recovery were also successfully verified.
 
-This project demonstrates RTL design, FSM implementation, serial communication, simulation, and waveform analysis.
+This project demonstrates RTL design, FSM implementation, serial communication, functional verification, simulation, and waveform analysis.
 
 ## Author
 
