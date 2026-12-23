@@ -14,3 +14,4 @@ results/tb_baud_generator
 
 # Large waveform files
 results/*.vcd
+results/
